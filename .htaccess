@@ -1,0 +1,7 @@
+# STAGING ONLY: keep search engines out and hide repository files
+Header set X-Robots-Tag "noindex, nofollow"
+RedirectMatch 404 /\.git
+<FilesMatch "^(README.*|\.gitignore|\.htaccess)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
