@@ -80,6 +80,22 @@
   var STORE = window.SENTARI_STORE || { mode: "preview", paddleToken: "", environment: "sandbox", prices: {} };
   var dialog = document.getElementById("ack-dialog");
   if (!dialog) return;
+  if (STORE.mode !== "preview" && STORE.paddleToken) {
+    var ps = document.createElement("script");
+    ps.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
+    ps.onload = function () {
+      if (STORE.environment === "sandbox") window.Paddle.Environment.set("sandbox");
+      window.Paddle.Initialize({
+        token: STORE.paddleToken,
+        eventCallback: function (ev) {
+          if (ev && ev.name === "checkout.completed" && ev.data && ev.data.transaction_id) {
+            setTimeout(function () { window.location.href = "/thank-you.html?txn=" + encodeURIComponent(ev.data.transaction_id); }, 1500);
+          }
+        }
+      });
+    };
+    document.head.appendChild(ps);
+  }
   var boxes = dialog.querySelectorAll("input[type=checkbox][data-required]");
   var go = dialog.querySelector("[data-ack-continue]");
   var nameEl = dialog.querySelector("[data-ack-product]");
